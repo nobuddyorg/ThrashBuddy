@@ -33,7 +33,9 @@ helm install $APP_NAME --dry-run --debug .
 echo "Helm chart is valid."
 
 echo "Unit testing Helm chart..."
-helm plugin install https://github.com/helm-unittest/helm-unittest.git || true
+# Helm 4 refuses unverifiable git plugin sources by default; Helm 3 has no --verify flag.
+helm plugin install --verify=false https://github.com/helm-unittest/helm-unittest.git ||
+    helm plugin install https://github.com/helm-unittest/helm-unittest.git || true
 helm plugin update unittest || true
 helm unittest . --strict
 echo "Helm chart unit tests passed."

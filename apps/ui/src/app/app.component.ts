@@ -10,7 +10,7 @@ import { TestService, StartTestPayload } from "./services/test.service";
 import { FileService } from "./services/file.service";
 import { Subject, interval } from "rxjs";
 import { takeUntil } from "rxjs/operators";
-import { MatSnackBar } from "@angular/material/snack-bar";
+import { MatSnackBar, MatSnackBarConfig } from "@angular/material/snack-bar";
 import { DropzoneComponent } from "./components/dropzone/dropzone.component";
 import { MatIconModule } from "@angular/material/icon";
 import { MatTooltipModule } from "@angular/material/tooltip";
@@ -139,10 +139,10 @@ export class AppComponent implements OnInit, OnDestroy {
         const err = error as { error?: { message?: string }; message?: string };
         const errorMsg = err.error?.message ?? err.message ?? "Unknown error";
 
-        this.snackBar.open(`${message}: ${errorMsg}`, "Close", {
-            duration: 30000,
-            panelClass: ["error-snackbar"],
-        });
+        const config = new MatSnackBarConfig();
+        config.duration = 30000;
+        config.panelClass = ["error-snackbar"];
+        this.snackBar.open(`${message}: ${errorMsg}`, "Close", config);
     }
 
     runOrStopTest() {
