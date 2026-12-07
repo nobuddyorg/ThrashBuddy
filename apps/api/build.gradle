@@ -1,7 +1,7 @@
 plugins {
     id 'groovy'
     id 'jacoco'
-    id 'org.springframework.boot' version '4.1.2'
+    id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -23,7 +23,7 @@ dependencyManagement {
         // io.fabric8:kubernetes-client pulls in io.netty transitively; the resolved
         // version has had several fixed HIGH CVEs (netty-codec-http/-http2/
         // -compression). Force the whole io.netty:* set to the patched release.
-        mavenBom 'io.netty:netty-bom:4.2.20.Final'
+        mavenBom 'io.netty:netty-bom:4.2.21.Final'
 
         // Spring Boot's own web stack uses tools.jackson:* (Jackson 3), while
         // kubernetes-client and minio still depend on com.fasterxml.jackson:*
@@ -40,7 +40,7 @@ dependencyManagement {
 
         // Pulled in transitively by kubernetes-client/minio; 1.84 has a Name
         // Constraints bypass (CVE-2026-8763) and an ASN.1 DoS (CVE-2026-13506).
-        dependency 'org.bouncycastle:bcprov-jdk18on:1.86'
+        dependency 'org.bouncycastle:bcprov-jdk18on:1.87'
     }
 }
 
@@ -63,17 +63,17 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation 'org.apache.groovy:groovy:6.0.0'
+    implementation 'org.apache.groovy:groovy:6.0.1'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'io.fabric8:kubernetes-client:8.0.0'
     implementation 'io.minio:minio:9.0.4'
-    implementation("org.apache.groovy:groovy-json:6.0.0")
+    implementation("org.apache.groovy:groovy-json:6.0.1")
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.spockframework:spock-spring:2.5-groovy-6.0'
-    testImplementation("org.apache.groovy:groovy-json:6.0.0")
+    testImplementation("org.apache.groovy:groovy-json:6.0.1")
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'org.mockito:mockito-core:5.24.0'
+    testImplementation 'org.mockito:mockito-core:5.25.0'
     // Spock needs Objenesis to mock classes; mockito-core stopped bringing it in 5.25.0.
     testRuntimeOnly 'org.objenesis:objenesis:3.6'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
