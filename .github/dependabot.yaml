@@ -1,9 +1,11 @@
 version: 2
 updates:
   - package-ecosystem: "gradle"
-    directory: "apps/api"
+    directory: "/apps/api"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         patterns:
@@ -12,34 +14,40 @@ updates:
           - "minor"
           - "patch"
 
+  # One entry for both npm projects, so a group is one pull request across them.
   - package-ecosystem: "npm"
-    directory: "apps/ui"
+    directories:
+      - "/apps/ui"
+      - "/tests/ui"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
+      # The @angular packages pin each other's version, so their majors move as one.
+      angular-major:
+        patterns:
+          - "@angular/*"
+        update-types:
+          - "major"
       minor-and-patch:
         patterns:
           - "*"
         update-types:
           - "minor"
           - "patch"
-
-  - package-ecosystem: "npm"
-    directory: "tests/ui"
-    schedule:
-      interval: "monthly"
-    groups:
-      minor-and-patch:
+      # Version-update groups never match security updates; this batches them.
+      security:
+        applies-to: "security-updates"
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   - package-ecosystem: "helm"
-    directory: "configs/helm"
+    directory: "/configs/helm"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         patterns:
@@ -49,33 +57,14 @@ updates:
           - "patch"
 
   - package-ecosystem: "docker"
-    directory: "apps/api"
+    directories:
+      - "/apps/api"
+      - "/apps/ui"
+      - "/apps/k6"
     schedule:
       interval: "monthly"
-    groups:
-      minor-and-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-
-  - package-ecosystem: "docker"
-    directory: "apps/ui"
-    schedule:
-      interval: "monthly"
-    groups:
-      minor-and-patch:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-
-  - package-ecosystem: "docker"
-    directory: "apps/k6"
-    schedule:
-      interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         patterns:
@@ -88,6 +77,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       minor-and-patch:
         patterns:
