@@ -74,6 +74,8 @@ dependencies {
     testImplementation("org.apache.groovy:groovy-json:6.0.0")
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.mockito:mockito-core:5.24.0'
+    // Spock needs Objenesis to mock classes; mockito-core stopped bringing it in 5.25.0.
+    testRuntimeOnly 'org.objenesis:objenesis:3.6'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 }
 
