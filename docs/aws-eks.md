@@ -57,6 +57,7 @@ Once the cluster is created, the local Kubernetes context is switched accordingl
 ```
 
 After deletion, the local Kubernetes context is restored.
+If no cluster exists, the command reports that and exits successfully, so the nightly `EKS Delete Cluster` workflow stays green on days without a cluster.
 If you also want to get rid of the ECR repository, you can run:
 
 ```shell

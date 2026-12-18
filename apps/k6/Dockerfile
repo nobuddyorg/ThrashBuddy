@@ -1,8 +1,8 @@
-FROM golang:1.27.4@sha256:5e8afd493a7124a8586e134d9b532731161d4b9becf9dee5a5956b107426f93d AS builder
+FROM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS builder
 RUN go install go.k6.io/xk6/cmd/xk6@v1.4.6 && \
     xk6 build \
-      --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
-      --replace golang.org/x/crypto=golang.org/x/crypto@v0.59.0
+      --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+      --replace golang.org/x/crypto=golang.org/x/crypto@v0.60.0
 
 FROM alpine:3@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 # Upgrade base packages first so Alpine security fixes (e.g. openssl) that
