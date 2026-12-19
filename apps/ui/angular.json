@@ -67,19 +67,12 @@
                     "builder": "@angular/build:extract-i18n"
                 },
                 "test": {
-                    "builder": "@angular/build:karma",
+                    "builder": "@angular/build:unit-test",
                     "options": {
-                        "polyfills": ["zone.js"],
+                        "buildTarget": "ThrashBuddy:build:development",
                         "tsConfig": "tsconfig.spec.json",
-                        "assets": [
-                            {
-                                "glob": "**/*",
-                                "input": "public"
-                            }
-                        ],
-                        "styles": ["@angular/material/prebuilt-themes/azure-blue.css", "src/styles.scss"],
-                        "scripts": [],
-                        "karmaConfig": "karma.conf.js"
+                        "runnerConfig": "vitest-base.config.mts",
+                        "reporters": ["default", ["junit", { "outputFile": "TESTS-Chrome_Headless_vitest.xml" }]]
                     }
                 }
             }

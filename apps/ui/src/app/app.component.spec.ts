@@ -1,21 +1,28 @@
+import type { MockedObject } from "vitest";
 import { TestBed } from "@angular/core/testing";
 import { AppComponent } from "./app.component";
 import { provideHttpClient } from "@angular/common/http";
 import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { TestService } from "./services/test.service";
 import { FileService } from "./services/file.service";
-import { MatSnackBarModule } from "@angular/material/snack-bar";
+import { MatSnackBarModule, MatSnackBarRef, TextOnlySnackBar } from "@angular/material/snack-bar";
 import { of, throwError } from "rxjs";
 
 describe("AppComponent", () => {
-    let testServiceSpy: jasmine.SpyObj<TestService>;
-    let fileServiceSpy: jasmine.SpyObj<FileService>;
+    let testServiceSpy: MockedObject<Pick<TestService, "startTest" | "stopTest" | "getStatus">>;
+    let fileServiceSpy: MockedObject<Pick<FileService, "deleteFile">>;
 
     beforeEach(async () => {
-        testServiceSpy = jasmine.createSpyObj("TestService", ["startTest", "stopTest", "getStatus"]);
-        fileServiceSpy = jasmine.createSpyObj("FileService", ["deleteFile"]);
+        testServiceSpy = {
+            startTest: vi.fn().mockName("TestService.startTest"),
+            stopTest: vi.fn().mockName("TestService.stopTest"),
+            getStatus: vi.fn().mockName("TestService.getStatus"),
+        };
+        fileServiceSpy = {
+            deleteFile: vi.fn().mockName("FileService.deleteFile"),
+        };
 
-        testServiceSpy.getStatus.and.returnValue(of({ status: "IDLE", data: [] }));
+        testServiceSpy.getStatus.mockReturnValue(of({ status: "IDLE", data: [] }));
 
         await TestBed.configureTestingModule({
             imports: [AppComponent, MatSnackBarModule],
@@ -49,9 +56,9 @@ describe("AppComponent", () => {
         it("should detect isIdle status", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
             componentInstance.testStatus.set({ status: "IDLE" });
-            expect(componentInstance.isIdle()).toBeTrue();
-            expect(componentInstance.isRunning()).toBeFalse();
-            expect(componentInstance.isStopping()).toBeFalse();
+            expect(componentInstance.isIdle()).toBe(true);
+            expect(componentInstance.isRunning()).toBe(false);
+            expect(componentInstance.isStopping()).toBe(false);
         });
     });
 
@@ -83,40 +90,40 @@ describe("AppComponent", () => {
     });
 
     describe("status updates", () => {
-        beforeEach(() => jasmine.clock().install());
-        afterEach(() => jasmine.clock().uninstall());
+        beforeEach(() => vi.useFakeTimers());
+        afterEach(() => vi.useRealTimers());
 
         it("should call getStatus periodically", () => {
             const fixture = TestBed.createComponent(AppComponent);
             const app = fixture.componentInstance;
-            const getStatusSpy = spyOn(app, "getStatus").and.callThrough();
+            const getStatusSpy = vi.spyOn(app, "getStatus");
 
             fixture.detectChanges();
-            jasmine.clock().tick(10000);
+            vi.advanceTimersByTime(10000);
 
             expect(getStatusSpy).toHaveBeenCalledTimes(2);
         });
 
         it("should retry on getStatus failure", () => {
-            spyOn(console, "error");
+            vi.spyOn(console, "error").mockReturnValue(undefined);
             const fixture = TestBed.createComponent(AppComponent);
             const app = fixture.componentInstance;
 
             let callCount = 0;
-            testServiceSpy.getStatus.and.callFake(() => {
+            testServiceSpy.getStatus.mockImplementation(() => {
                 callCount++;
                 return callCount === 1 ? throwError(() => new Error("Fail")) : of({ status: "IDLE", data: [] });
             });
 
             app.getStatus();
-            jasmine.clock().tick(1000);
+            vi.advanceTimersByTime(1000);
 
             expect(testServiceSpy.getStatus).toHaveBeenCalledTimes(2);
         });
 
         it("should fallback to empty files array when response.data is undefined", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            testServiceSpy.getStatus.and.returnValue(of({ status: "IDLE" }));
+            testServiceSpy.getStatus.mockReturnValue(of({ status: "IDLE" }));
 
             componentInstance.getStatus();
 
@@ -127,7 +134,7 @@ describe("AppComponent", () => {
     describe("run and stop test", () => {
         it("should call startTest", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            testServiceSpy.startTest.and.returnValue(of({ success: true }));
+            testServiceSpy.startTest.mockReturnValue(of({ success: true }));
 
             componentInstance.runTest();
 
@@ -137,18 +144,18 @@ describe("AppComponent", () => {
 
         it("should handle error in runTest", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            testServiceSpy.startTest.and.returnValue(throwError(() => new Error("fail")));
-            const errorSpy = spyOn(componentInstance as any, "showError");
+            testServiceSpy.startTest.mockReturnValue(throwError(() => new Error("fail")));
+            const errorSpy = vi.spyOn(componentInstance as any, "showError").mockReturnValue(undefined);
 
             componentInstance.runTest();
 
-            expect(errorSpy).toHaveBeenCalledWith("Start", jasmine.any(Error));
+            expect(errorSpy).toHaveBeenCalledWith("Start", expect.any(Error));
             expect(componentInstance.testStatus()).toEqual({ status: "ERROR" });
         });
 
         it("should call stopTest", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            testServiceSpy.stopTest.and.returnValue(of({ success: true }));
+            testServiceSpy.stopTest.mockReturnValue(of({ success: true }));
 
             componentInstance.stopTest();
 
@@ -158,12 +165,12 @@ describe("AppComponent", () => {
 
         it("should handle error in stopTest", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            testServiceSpy.stopTest.and.returnValue(throwError(() => new Error("fail")));
-            const errorSpy = spyOn(componentInstance as any, "showError");
+            testServiceSpy.stopTest.mockReturnValue(throwError(() => new Error("fail")));
+            const errorSpy = vi.spyOn(componentInstance as any, "showError").mockReturnValue(undefined);
 
             componentInstance.stopTest();
 
-            expect(errorSpy).toHaveBeenCalledWith("Stop", jasmine.any(Error));
+            expect(errorSpy).toHaveBeenCalledWith("Stop", expect.any(Error));
             expect(componentInstance.testStatus()).toEqual({ status: "ERROR" });
         });
     });
@@ -171,7 +178,7 @@ describe("AppComponent", () => {
     describe("file actions", () => {
         it("should call deleteFile and refresh status", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            fileServiceSpy.deleteFile.and.returnValue(of({ success: true }));
+            fileServiceSpy.deleteFile.mockReturnValue(of({ success: true }));
 
             componentInstance.deleteFile("test.txt");
 
@@ -181,35 +188,35 @@ describe("AppComponent", () => {
 
         it("should handle error in deleteFile", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            spyOn(componentInstance as any, "showError");
-            fileServiceSpy.deleteFile.and.returnValue(throwError(() => new Error("fail")));
+            vi.spyOn(componentInstance as any, "showError").mockReturnValue(undefined);
+            fileServiceSpy.deleteFile.mockReturnValue(throwError(() => new Error("fail")));
 
             componentInstance.deleteFile("test.txt");
 
-            expect(componentInstance["showError"]).toHaveBeenCalledWith("Delete: test.txt", jasmine.any(Error));
+            expect(componentInstance["showError"]).toHaveBeenCalledWith("Delete: test.txt", expect.any(Error));
         });
     });
 
     describe("external links", () => {
         it("should open correct URL for openFiles", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            spyOn(window, "open");
+            vi.spyOn(window, "open").mockReturnValue(null);
             componentInstance.openFiles();
-            expect(window.open).toHaveBeenCalledWith(jasmine.stringMatching(/minio/), "_blank");
+            expect(window.open).toHaveBeenCalledWith(expect.stringMatching(/minio/), "_blank");
         });
 
         it("should open correct URL for openMonitoring", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            spyOn(window, "open");
+            vi.spyOn(window, "open").mockReturnValue(null);
             componentInstance.openMonitoring();
-            expect(window.open).toHaveBeenCalledWith(jasmine.stringMatching(/grafana/), "_blank");
+            expect(window.open).toHaveBeenCalledWith(expect.stringMatching(/grafana/), "_blank");
         });
     });
 
     describe("lifecycle", () => {
         it("should cleanup subscriptions on destroy", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            const spy = spyOn(componentInstance["destroy$"], "next");
+            const spy = vi.spyOn(componentInstance["destroy$"], "next").mockReturnValue(undefined);
             componentInstance.ngOnDestroy();
             expect(spy).toHaveBeenCalled();
         });
@@ -218,13 +225,15 @@ describe("AppComponent", () => {
     describe("error fallback", () => {
         it("should fallback to 'Unknown error' in showError", () => {
             const { componentInstance } = TestBed.createComponent(AppComponent);
-            spyOn(console, "error");
-            const snackSpy = spyOn(componentInstance["snackBar"], "open");
+            vi.spyOn(console, "error").mockReturnValue(undefined);
+            const snackSpy = vi
+                .spyOn(componentInstance["snackBar"], "open")
+                .mockReturnValue({} as MatSnackBarRef<TextOnlySnackBar>);
 
             const weirdError = {};
             componentInstance["showError"]("Something broke", weirdError);
 
-            expect(snackSpy).toHaveBeenCalledWith("Something broke: Unknown error", "Close", jasmine.any(Object));
+            expect(snackSpy).toHaveBeenCalledWith("Something broke: Unknown error", "Close", expect.any(Object));
         });
     });
 });

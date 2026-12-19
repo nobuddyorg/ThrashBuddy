@@ -101,7 +101,7 @@ install_and_run_tests() {
 
   echo "Waiting for pods to become ready..."
   kubectl get pods --namespace $NAMESPACE --no-headers \
-  -l 'helm.sh/hook!=test' | awk '{print $1}' |
+  -l 'helm.sh/hook!=test,!batch.kubernetes.io/job-name' | awk '{print $1}' |
   xargs -I {} kubectl wait --for=condition=ready pod {} --namespace $NAMESPACE --timeout=300s
 
 
