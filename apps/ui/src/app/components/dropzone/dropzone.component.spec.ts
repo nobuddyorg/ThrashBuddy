@@ -48,7 +48,7 @@ describe("DropzoneComponent", () => {
         it("should upload a file, remove it, and emit 'uploaded' on success", () => {
             const file = new File(["upload"], "upload.txt", { type: "text/plain" });
             component.files = [{ file }];
-            const uploadedSpy = jasmine.createSpy("uploaded");
+            const uploadedSpy = vi.fn().mockName("uploaded");
             component.uploaded.subscribe(uploadedSpy);
 
             component.uploadFile(file);
@@ -66,7 +66,7 @@ describe("DropzoneComponent", () => {
         it("should log error and keep file on upload failure", () => {
             const file = new File(["fail"], "fail.txt", { type: "text/plain" });
             component.files = [{ file }];
-            spyOn(console, "error");
+            vi.spyOn(console, "error").mockReturnValue(undefined);
 
             component.uploadFile(file);
 
@@ -82,7 +82,7 @@ describe("DropzoneComponent", () => {
             const file2 = new File(["f2"], "f2.txt", { type: "text/plain" });
             component.files = [{ file: file1 }, { file: file2 }];
 
-            spyOn(component, "uploadFile");
+            vi.spyOn(component, "uploadFile").mockReturnValue(undefined);
 
             component.uploadAll();
 
