@@ -129,6 +129,26 @@ describe("AppComponent", () => {
 
             expect(componentInstance.files()).toEqual([]);
         });
+
+        it("should take the agent limit from the status response", () => {
+            const { componentInstance } = TestBed.createComponent(AppComponent);
+            testServiceSpy.getStatus.mockReturnValue(of({ status: "IDLE", maxLoadAgents: 3 }));
+
+            componentInstance.getStatus();
+
+            expect(componentInstance.maxLoadAgents()).toBe(3);
+            expect(componentInstance.loadAgents).toBe(3);
+        });
+
+        it("should keep the default agent limit when the status response has none", () => {
+            const { componentInstance } = TestBed.createComponent(AppComponent);
+            testServiceSpy.getStatus.mockReturnValue(of({ status: "IDLE" }));
+
+            componentInstance.getStatus();
+
+            expect(componentInstance.maxLoadAgents()).toBe(50);
+            expect(componentInstance.loadAgents).toBe(5);
+        });
     });
 
     describe("run and stop test", () => {

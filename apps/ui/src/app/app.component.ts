@@ -22,6 +22,7 @@ interface FileMeta {
 
 interface StatusResponse {
     status: string;
+    maxLoadAgents?: number;
     data?: FileMeta[];
 }
 
@@ -92,6 +93,8 @@ export class AppComponent implements OnInit, OnDestroy {
     selectedCpu = "512m";
     selectedMemory = "1024Mi";
     loadAgents = 5;
+    // upper bound for the agent slider; the API reports its MAX_LOAD_AGENTS with every status response
+    maxLoadAgents = signal(50);
     envVars = "";
     showSettings = false;
 
@@ -202,6 +205,10 @@ export class AppComponent implements OnInit, OnDestroy {
             next: (response) => {
                 this.testStatus.set(response);
                 this.files.set(response.data ?? []);
+                if (response.maxLoadAgents) {
+                    this.maxLoadAgents.set(response.maxLoadAgents);
+                    this.loadAgents = Math.min(this.loadAgents, response.maxLoadAgents);
+                }
             },
             error: (err) => {
                 this.showError("Status", err);

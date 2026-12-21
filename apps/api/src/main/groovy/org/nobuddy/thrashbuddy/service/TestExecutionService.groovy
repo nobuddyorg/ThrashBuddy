@@ -146,10 +146,11 @@ class TestExecutionService {
     }
 
     private ResponseEntity<Map> buildResponse(HttpStatus statusCode,StatusService.ResponseStatus status, String msg) {
-        return ResponseEntity.status(statusCode).body([message   : msg,
-                                                       httpStatus: statusCode.reasonPhrase,
-                                                       status    : status.name(),
-                                                       data      : fileService.listFiles()])
+        return ResponseEntity.status(statusCode).body([message      : msg,
+                                                       httpStatus   : statusCode.reasonPhrase,
+                                                       status       : status.name(),
+                                                       maxLoadAgents: maxLoadAgents,
+                                                       data         : fileService.listFiles()])
     }
 
 }
