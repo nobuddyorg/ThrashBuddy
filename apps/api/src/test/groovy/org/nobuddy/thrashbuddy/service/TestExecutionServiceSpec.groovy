@@ -139,6 +139,7 @@ class TestExecutionServiceSpec extends Specification {
 
         then:
             response1.body.status == "IDLE"
+            response1.body.maxLoadAgents == 50
 
         when:
             statusService.setStatus(StatusService.ResponseStatus.ERROR)

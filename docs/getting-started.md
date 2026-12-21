@@ -110,7 +110,7 @@ Even Kubernetes files are checked with `kube-conform` and `kube-score`.
 To ensure the correctness of individual components and services, the application uses:
 
 - **Spring Boot Test** and **Spock** for backend logic
-- **Jasmine** for frontend unit testing
+- **Vitest** for frontend unit testing
 
 These tests help verify that functions behave as expected in isolation, without interference from external dependencies.
 
@@ -130,7 +130,7 @@ With `Bruno` the API can be tested manually. It is not integrated in an automate
 
 ### End-to-End Tests
 
-To validate the entire application workflow — from frontend interactions to backend processing and InfluxDB operations — **End-to-End (E2E) tests** are implemented using **Playwright**. These tests simulate real user interactions with the UI to ensure all components function seamlessly together.
+To validate the entire application workflow — from frontend interactions to backend processing, MinIO and the Prometheus-backed Grafana dashboard — **End-to-End (E2E) tests** are implemented using **Playwright**. These tests simulate real user interactions with the UI to ensure all components function seamlessly together.
 
 The frontend E2E tests are located in the `tests/ui` directory and can be executed with the following commands:
 
@@ -148,4 +148,4 @@ _NOTE_: If everything runs smooth locally, you can setup a [self-hosted GitHub r
 
 ## Cloud Setup
 
-_NOTE_: If everything runs smooth locally, you can go on to the [Cloud Section](cloud.md).
+_NOTE_: If everything runs smooth locally, you can go on to the [AWS Setup with EKS](aws-eks.md).

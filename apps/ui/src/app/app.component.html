@@ -64,7 +64,7 @@
 
             <div class="row-container">
               <label># Agents:</label>
-              <mat-slider min="1" max="25" step="1" showTickMarks discrete class="flex-component">
+              <mat-slider min="1" [max]="maxLoadAgents()" step="1" showTickMarks discrete class="flex-component">
                 <input matSliderThumb [(ngModel)]="loadAgents" />
               </mat-slider>
               <mat-icon

@@ -8,12 +8,12 @@ _NOTE_: The runner must have Linux installed, because some GitHub actions only w
 
 1. Access your machine (virtual or physical). 
 
-2. Execute the setup script:  
+2. Clone this repository on the machine and execute the setup script from its root:  
    ```bash
-   ./infrastructure/github-runner/prepare-runner.sh
+   ./scripts/setup/prepare.sh
    ```  
 
-   The script installs all necessary dependencies, such as `curl`, `unzip`, and systemd components. Additionally, it configures permissions, allowing the user to run Docker without `sudo`. The GitHub Runner should be set up to start all required services automatically after a reboot. It is designed for Ubuntu runners. 
+   The script updates the system packages and installs `build-essential`, `curl`, `file`, `git` and Docker via `apt`, then Homebrew and, through it, `helm`, `kubectl`, `node`, `minikube`, `eksctl` and `awscli`. It adds the current user to the `docker` group, so Docker runs without `sudo`, and enables Docker as a systemd service, so it starts again after a reboot. It uses `apt` and `sudo`, so it is designed for Ubuntu runners. If Docker still asks for `sudo` afterwards, log out and back in.
 
 ## Adding the Runner to GitHub  
 

@@ -22,6 +22,7 @@ interface ApiResponse {
 
 export interface StatusResponse {
     status: string;
+    maxLoadAgents?: number;
     data?: { filename: string; lastModified: string }[];
 }
 
