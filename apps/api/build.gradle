@@ -44,10 +44,10 @@ dependencyManagement {
     }
 }
 
-// Spring Boot 4.1.1 manages Tomcat 11.0.24, which has several auth/access
-// bypass CVEs (CVE-2026-65182, CVE-2026-65905, CVE-2026-68525). Override the
+// Spring Boot 4.2.0 manages Tomcat 11.0.27, which has a RewriteValve rule
+// bypass (CVE-2026-118028, fixed in 11.0.29). Override the
 // Boot-managed version so all tomcat-embed-* artifacts move together.
-ext['tomcat.version'] = '11.0.25'
+ext['tomcat.version'] = '11.0.29'
 
 // Transitive via kubernetes-client and minio; Trivy flags the shipped versions
 // (guava CVE-2026-102554, snappy-java CVE-2026-108106 and CVE-2026-93451).
