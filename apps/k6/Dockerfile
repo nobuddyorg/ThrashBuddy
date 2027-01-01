@@ -4,7 +4,7 @@ RUN go install go.k6.io/xk6/cmd/xk6@v1.4.6 && \
       --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
       --replace golang.org/x/crypto=golang.org/x/crypto@v0.60.0
 
-FROM alpine:3@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM alpine:3@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # Upgrade base packages first so Alpine security fixes (e.g. openssl) that
 # postdate the pinned base digest are picked up.
 RUN apk upgrade --no-cache && \
