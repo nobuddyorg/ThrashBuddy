@@ -25,7 +25,7 @@
 }
 
 .styled-dropzone:hover {
-  border-color: #e0954f;
+  border-color: #ff6b6b;
 }
 
 .pi-upload {
@@ -59,7 +59,7 @@
 }
 
 .upload-btn {
-  background-color: #e0954f;
+  background-color: #ff6b6b;
   color: #111;
 }
 
