@@ -74,9 +74,9 @@
   padding-bottom: 2px;
 }
 
-/* Matches CollectionBuddy's dark-theme wordmark accent for cross-app consistency; ~7.7:1 against #111. */
+/* ThrashBuddy's colour on nobuddy.org; 6.8:1 against #111. */
 .header-word-accent {
-  color: #e0954f;
+  color: #ff6b6b;
 }
 
 .flex-component {
@@ -241,25 +241,23 @@ app-dropzone {
   width: 100%;
 }
 
-/* The settings panel is dark now, so the slider/field overrides below use
-   the same dark-surface accent (#e0954f) as the wordmark, not the lighter-
-   panel shade (#ad5725) used while these controls sat on a whitesmoke card. */
+/* Material's sliders and fields in the same colour as the wordmark. */
 ::ng-deep .mdc-slider__track--active_fill {
-  border-color: #e0954f !important;
+  border-color: #ff6b6b !important;
 }
 
 ::ng-deep .mdc-slider__thumb-knob {
-  background-color: #e0954f !important;
-  border-color: #e0954f !important;
+  background-color: #ff6b6b !important;
+  border-color: #ff6b6b !important;
 }
 
 ::ng-deep .mdc-slider__value-indicator {
-  background-color: #e0954f !important;
+  background-color: #ff6b6b !important;
 }
 
 ::ng-deep .mat-mdc-slider-active-ripple,
 ::ng-deep .mat-mdc-slider-focus-ripple {
-  background-color: #e0954f !important;
+  background-color: #ff6b6b !important;
 }
 
 ::ng-deep .mdc-text-field--filled:not(.mdc-text-field--disabled) {
@@ -290,11 +288,11 @@ app-dropzone {
 }
 
 ::ng-deep .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
-  background: #33261c !important;
+  background: #331c1c !important;
 }
 
 ::ng-deep .mat-pseudo-checkbox-checked.mat-pseudo-checkbox-minimal::after {
-  color: #e0954f !important;
+  color: #ff6b6b !important;
 }
 
 .row-container label {
