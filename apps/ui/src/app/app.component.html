@@ -1,4 +1,4 @@
-<div class="slide-wrapper" [ngClass]="{ 'show-settings': showSettings }">
+<main class="slide-wrapper" [ngClass]="{ 'show-settings': showSettings }">
   <div class="slide content-panel">
     <div class="control-panel">
       <h1 class="header"><span class="header-word header-word-ruled">Thrash</span><span class="header-word header-word-accent">Buddy</span></h1>
@@ -45,8 +45,8 @@
           <h2 class="settings-heading">Settings</h2>
           <div class="settings-container-col">
             <div class="row-container">
-              <label for="cpuComboBox">CPU:</label>
-              <mat-select [(value)]="selectedCpu" (selectionChange)="onCpuChange()">
+              <label id="cpu-label">CPU:</label>
+              <mat-select aria-labelledby="cpu-label" [(value)]="selectedCpu" (selectionChange)="onCpuChange()">
                 @for (cpu of cpuOptions; track cpu) {
                   <mat-option [value]="cpu">{{ cpu }}</mat-option>
                 }
@@ -54,8 +54,8 @@
             </div>
 
             <div class="row-container">
-              <label for="memoryComboBox">Memory:</label>
-              <mat-select [(value)]="selectedMemory" class="select">
+              <label id="memory-label">Memory:</label>
+              <mat-select aria-labelledby="memory-label" [(value)]="selectedMemory" class="select">
                 @for (memory of memoryOptions; track memory) {
                   <mat-option [value]="memory">{{ memory }}</mat-option>
                 }
@@ -63,9 +63,9 @@
             </div>
 
             <div class="row-container">
-              <label># Agents:</label>
+              <label for="agents"># Agents:</label>
               <mat-slider min="1" [max]="maxLoadAgents()" step="1" showTickMarks discrete class="flex-component">
-                <input matSliderThumb [(ngModel)]="loadAgents" />
+                <input id="agents" matSliderThumb [(ngModel)]="loadAgents" />
               </mat-slider>
               <mat-icon
                 matTooltip="Defines the number of started agents that create load in parallel.">
@@ -108,7 +108,7 @@
                           <td>{{ file.filename }}</td>
                           <td>{{ file.lastModified | date:'short' }}</td>
                           <td>
-                            <button mat-icon-button color="warn"
+                            <button mat-icon-button color="warn" [attr.aria-label]="'Delete ' + file.filename"
                               (click)="deleteFile(file.filename)">
                               <mat-icon>delete</mat-icon>
                             </button>
@@ -137,4 +137,4 @@
   </div>
 
   <router-outlet />
-</div>
+</main>

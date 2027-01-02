@@ -112,6 +112,53 @@ jobs:
         working-directory: ./apps/ui
         run: ./npmw run lint
 
+  ui-quality:
+    name: ui Accessibility and Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Build ui
+        working-directory: ./apps/ui
+        run: |
+          ./npmw ci
+          ./npmw run build
+      - name: Install Dependencies
+        working-directory: ./tests/ui
+        run: |
+          ./npmw ci
+          ./npmw run install
+      # The build with a stand-in API (tests/ui/serve-build.mjs); the same tests run on the cluster below.
+      - name: Accessibility Tests
+        working-directory: ./tests/ui
+        run: |
+          ./npmw run serve -- 4174 &
+          curl --silent --fail --output /dev/null --retry 10 --retry-connrefused http://127.0.0.1:4174/
+          BASE_URL="http://127.0.0.1:4174/" ./npmw run test -- accessibility
+      - name: Lighthouse
+        if: always()
+        working-directory: ./tests/ui
+        run: |
+          export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
+          ./npmw run lighthouse
+      - name: Append Lighthouse Scores to GitHub Summary
+        if: always()
+        working-directory: ./tests/ui
+        run: ./npmw run lighthouse:summary
+      - name: Archive Reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: ui-quality-reports
+          path: |
+            tests/ui/lighthouse-reports
+            tests/ui/playwright-report
+          retention-days: 7
+
   k6:
     name: k6 Analysis
     runs-on: ubuntu-latest
@@ -223,7 +270,7 @@ jobs:
       group: "test--infra-group-${{ github.event.pull_request.number }}"
       cancel-in-progress: false
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' # takes too long for pushes
-    needs: [api, ui, k6]
+    needs: [api, ui, ui-quality, k6]
     name: Infrastructure and Images
     runs-on: ubuntu-latest
     steps:

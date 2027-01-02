@@ -8,7 +8,7 @@
             Cancel</button>
     </div>
 
-    <ngx-dropzone (change)="onSelect($event)" class="styled-dropzone">
+    <ngx-dropzone (change)="onSelect($event)" class="styled-dropzone" aria-label="Files to upload">
         <ngx-dropzone-label>
             <i class="pi pi-upload"></i>
             <strong> Drag & drop files</strong> or click here
@@ -23,7 +23,7 @@
                 <div class="file-name">{{ fileObj.file.name }}</div>
                 <div class="file-size">{{ (fileObj.file.size / 1024).toFixed(3) }} KB</div>
             </div>
-            <button class="remove-btn" (click)="onRemove(fileObj)">&times;</button>
+            <button class="remove-btn" (click)="onRemove(fileObj)" [attr.aria-label]="'Remove ' + fileObj.file.name">&times;</button>
         </li>
         }
     </ul>

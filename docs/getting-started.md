@@ -142,6 +142,21 @@ The frontend E2E tests are located in the `tests/ui` directory and can be execut
 
 Running the tests in **headed mode** allows for real-time observation of the UI in a browser window, making debugging and visual validation easier.
 
+### Accessibility and Lighthouse
+
+`tests/ui/tests/accessibility.spec.ts` checks the start page and the settings against WCAG 2.2 AA with **axe**. It fakes the API, so it runs on the cluster like the other E2E tests, or without one. **Lighthouse CI** scores the start page against the budgets in `tests/ui/lighthouserc.json`. Without a cluster, both use the production build served with a stand-in API:
+
+```bash
+(cd apps/ui && ./npmw ci && ./npmw run build)
+cd tests/ui
+./npmw ci
+./npmw run install
+./npmw run serve &   # http://127.0.0.1:4173
+BASE_URL=http://127.0.0.1:4173/ ./npmw run test -- accessibility
+kill %1
+./npmw run lighthouse   # starts its own server; uses Chrome, or the browser in CHROME_PATH
+```
+
 ## GitHub Self-Hosted Runner
 
 _NOTE_: If everything runs smooth locally, you can setup a [self-hosted GitHub runner](github-runner.md) if you like.

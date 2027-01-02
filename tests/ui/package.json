@@ -5,6 +5,9 @@
   "scripts": {
     "test": "playwright test",
     "headedTest": "playwright test --headed",
+    "serve": "node serve-build.mjs",
+    "lighthouse": "lhci autorun --config=lighthouserc.json",
+    "lighthouse:summary": "node lighthouse-summary.mjs",
     "install": "playwright install --with-deps chromium"
   },
   "keywords": [],
@@ -12,6 +15,8 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.51.1",
     "@types/node": "^26.0.1"
   },
